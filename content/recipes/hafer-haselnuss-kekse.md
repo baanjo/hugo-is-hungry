@@ -1,7 +1,7 @@
 ---
 title: "Hafer-Haselnuss-Kekse"
 image: "images/hafer-haselnuss-kekse.jpeg"
-summary: "Vegane Kekse mit Haferflocken und Haselnüssen"
+summary: "Kekse mit Haferflocken und Haselnüssen"
 categories: [ "Vegan", "Süßes" ]
 ---
 
@@ -13,12 +13,12 @@ categories: [ "Vegan", "Süßes" ]
 |--------------:|:-------------------------------|
 |     100 Gramm | Margarine  |
 |      100 Gramm | Zucker                 |
-|             1 | Ei-Ersatz (für 1 Ei) |
+|             1 | Ei-Ersatz|
 |     130 Gramm | Weizenmehl Type 405            |
-|      70 Gramm | zarte Haferflocken             |
+|      70 Gramm | Zarte Haferflocken             |
 | ½ Teelöffel   | Backpulver                     |
 |       1 Prise | Salz                           |
-|      50 Gramm | Haselnüsse, gehackt       |
+|      50 Gramm | Haselnüsse, gemahlen       |
 
 ---
 
