@@ -1,0 +1,15 @@
+name: Build Hugo site
+description: Build the site with the pinned Hugo version
+runs:
+  using: composite
+  steps:
+    - name: Setup Hugo
+      uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3
+      with:
+        hugo-version: '0.173.0'
+    - name: Build with Hugo
+      env:
+        HUGO_CACHEDIR: ${{ runner.temp }}/hugo_cache
+        HUGO_ENVIRONMENT: production
+      shell: bash
+      run: hugo --enableGitInfo --minify
