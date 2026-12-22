@@ -13,4 +13,3 @@ runs:
         HUGO_ENVIRONMENT: production
       shell: bash
       run: hugo --enableGitInfo --minify
-      
