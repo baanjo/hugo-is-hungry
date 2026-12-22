@@ -26,3 +26,4 @@ jobs:
           submodules: recursive
       - name: Build with Hugo
         uses: ./.github/actions/build-hugo
+        
