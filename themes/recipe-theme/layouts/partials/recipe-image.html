@@ -1,0 +1,36 @@
+{{- $page := . -}}
+{{- $imagePath := $page.Params.image -}}
+{{- $source := resources.Get $imagePath -}}
+{{- if not $source -}}
+    {{- errorf "Unable to resolve recipe image %q for page %q" $imagePath $page.RelPermalink -}}
+    {{- return (dict) -}}
+{{- end -}}
+
+{{- $cardImages := slice -}}
+{{- range (slice 320 480 640) -}}
+    {{- $height := div (mul . 9) 16 -}}
+    {{- if and (le . $source.Width) (le $height $source.Height) -}}
+        {{- $cardImages = $cardImages | append ($source.Fill (printf "%dx%d jpg q82" . $height)) -}}
+    {{- end -}}
+{{- end -}}
+{{- if eq (len $cardImages) 0 -}}
+    {{- $cardImages = $cardImages | append $source -}}
+{{- end -}}
+
+{{- $detailImages := slice -}}
+{{- range (slice 320 480 640 800) -}}
+    {{- if le . $source.Width -}}
+        {{- $detailImages = $detailImages | append ($source.Resize (printf "%dx jpg q82" .)) -}}
+    {{- end -}}
+{{- end -}}
+{{- if eq (len $detailImages) 0 -}}
+    {{- $detailImages = $detailImages | append $source -}}
+{{- end -}}
+
+{{- return (dict
+    "source" $source
+    "width" $source.Width
+    "height" $source.Height
+    "card" $cardImages
+    "detail" $detailImages
+) -}}

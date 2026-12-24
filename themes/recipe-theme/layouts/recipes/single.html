@@ -1,3 +1,9 @@
+{{- $image := partial "recipe-image.html" . -}}
+{{- $detailSrcset := slice -}}
+{{- range $image.detail -}}
+    {{- $detailSrcset = $detailSrcset | append (printf "%s %dw" .RelPermalink .Width) -}}
+{{- end -}}
+{{- $largestDetail := index $image.detail (sub (len $image.detail) 1) -}}
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -8,7 +14,7 @@
     <meta property="og:type" content="article">
     <meta property="og:title" content="{{ .Title }}">
     <meta property="og:description" content="{{ .RawSummary }}">
-    <meta property="og:image" content="{{ .Params.image | absURL }}">
+    <meta property="og:image" content="{{ $largestDetail.Permalink }}">
     <meta property="og:url" content="{{ .Permalink }}">
     <link rel="stylesheet" href="{{ "css/global.css" | relURL }}">
     <link rel="stylesheet" href="{{ "css/recipe.css" | relURL }}">
@@ -21,8 +27,9 @@
     <button class="secondary-button" onclick="window.location.href='{{ .Site.BaseURL | relURL }}'">← Zurück zu Rezepten</button>
 
     <h1 class="title">{{ .Title }}</h1>
-    {{ $dim := images.Config (printf "static/%s" .Params.image) }}
-    <img src="{{ .Params.image | relURL }}" alt="{{ .Title }}" width="{{ $dim.Width }}" height="{{ $dim.Height }}" fetchpriority="high">
+    <img src="{{ $largestDetail.RelPermalink }}" srcset="{{ delimit $detailSrcset ", " }}"
+         sizes="(min-width: 832px) 461px, (min-width: 768px) calc((100vw - 64px) * 0.6), calc(100vw - 64px)"
+         alt="{{ .Title }}" width="{{ $image.width }}" height="{{ $image.height }}" fetchpriority="high">
     <p> {{ .RawSummary }} </p>
 
     <h1>Portionen</h1>

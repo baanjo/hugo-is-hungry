@@ -44,7 +44,14 @@
         <a href="{{ .RelPermalink }}" class="card" data-title="{{ .Title | lower }}"
            data-category="{{ range .Params.categories }}{{ . | lower }} {{ end }}"
            data-summary="{{ .Summary | lower }}" data-content="{{ .Plain | lower }}">
-            <img src="{{ .Params.image | relURL }}" alt="{{ .Title }}" loading="lazy" decoding="async">
+            {{ $image := partial "recipe-image.html" . }}
+            {{ $cardSrcset := slice }}
+            {{ range $image.card }}
+                {{ $cardSrcset = $cardSrcset | append (printf "%s %dw" .RelPermalink .Width) }}
+            {{ end }}
+            <img src="{{ (index $image.card 0).RelPermalink }}" srcset="{{ delimit $cardSrcset ", " }}"
+                 sizes="(max-width: 480px) calc(100vw - 64px), (max-width: 768px) calc((100vw - 96px) / 2), 235px"
+                 alt="{{ .Title }}" loading="lazy" decoding="async">
             <h3>{{ .Title }}</h3>
             <div class="categories">
                 {{ range .Params.categories }}
