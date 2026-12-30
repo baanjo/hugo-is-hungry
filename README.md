@@ -1,7 +1,12 @@
 # Hugo is Hungry
 
-Run `hugo server -D` with Hugo 0.173.0 (the CI version), then open
-[the recipe collection](http://localhost:1313/hugo-is-hungry/).
+Start the local Hugo server.
+
+```bash
+hugo server -D --port 1313 --enableGitInfo
+```
+
+Open [the recipe collection](http://localhost:1313/hugo-is-hungry/).
 
 To add a recipe, copy an existing file in `content/recipes/` and place its photo
 in `assets/images/`. Set `image` to `images/filename.jpeg` and `portions` if
