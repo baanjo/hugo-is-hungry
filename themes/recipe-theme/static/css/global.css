@@ -82,7 +82,7 @@ input[type="search"]::-webkit-search-cancel-button {
     text-align: center; /* Center text within the pill */
 }
 
-button {
+button, .secondary-button {
     padding: 0.5rem 1rem;
     font-size: 0.8rem;
     font-weight: 500;
@@ -95,7 +95,7 @@ button {
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
 }
 
-button:hover {
+button:hover, .secondary-button:hover {
     transform: translateY(-2px); /* Moves the button up slightly */
     box-shadow: 0 8px 15px rgba(46, 139, 87, 0.2); /* Increases shadow on hover */
     background: #2E8B57;
@@ -113,6 +113,7 @@ button:hover {
 }
 
 .secondary-button {
+    text-decoration: none;
     background: rgba(255, 255, 255, 0.9);
     border-color: #6c757d;
 }
@@ -137,7 +138,7 @@ button:hover {
     }
 }
 
-h1 {
+h1, h2 {
     text-align: center;
     font-family: 'Georgia', 'Times New Roman', serif;
     color: #2E8B57;

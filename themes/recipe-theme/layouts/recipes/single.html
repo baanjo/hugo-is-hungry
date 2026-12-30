@@ -19,12 +19,12 @@
     <link rel="stylesheet" href="{{ "css/global.css" | relURL }}">
     <link rel="stylesheet" href="{{ "css/recipe.css" | relURL }}">
     <script src="{{ "js/checkboxes.js" | relURL }}" defer></script>
-    <script src="{{ "js/adjust-quantities.js" | relURL }}"></script>
+    <script src="{{ "js/adjust-quantities.js" | relURL }}" defer></script>
     <script src="{{ "js/wake-lock.js" | relURL }}" defer></script>
 </head>
 <body>
 <div class="container">
-    <button class="secondary-button" onclick="window.location.href='{{ .Site.BaseURL | relURL }}'">← Zurück zu Rezepten</button>
+    <a class="secondary-button" href="{{ .Site.Home.RelPermalink }}">← Zurück zu Rezepten</a>
 
     <h1 class="title">{{ .Title }}</h1>
     <img src="{{ $largestDetail.RelPermalink }}" srcset="{{ delimit $detailSrcset ", " }}"
@@ -32,11 +32,11 @@
          alt="{{ .Title }}" width="{{ $image.width }}" height="{{ $image.height }}" fetchpriority="high">
     <p> {{ .RawSummary }} </p>
 
-    <h1>Portionen</h1>
+    <h2>Portionen</h2>
     <div id="portionControl" data-baseline-portions="{{ .Params.portions | default 2 }}">
-        <button id="decreasePortion" class="quantity-button">➖</button>
-        <span id="portionDisplay"></span>
-        <button id="increasePortion" class="quantity-button">➕</button>
+        <button id="decreasePortion" aria-label="Portionen verringern" class="quantity-button">➖</button>
+        <span id="portionDisplay" aria-live="polite">{{ .Params.portions | default 2 }}</span>
+        <button id="increasePortion" aria-label="Portionen erhöhen" class="quantity-button">➕</button>
     </div>
 
     <div>

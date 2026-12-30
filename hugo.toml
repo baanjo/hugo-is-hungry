@@ -1,3 +1,4 @@
+disableKinds = ["section", "taxonomy", "term"]
 title = "Simple Recipe Website"
 theme = "recipe-theme"
 baseURL = "https://baanjo.github.io/hugo-is-hungry/"

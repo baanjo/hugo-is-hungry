@@ -11,7 +11,7 @@
     <meta property="og:url" content="{{ .Permalink }}">
     <link rel="stylesheet" href="{{ "css/global.css" | relURL }}">
     <link rel="stylesheet" href="{{ "css/card.css" | relURL }}">
-    <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.1.0/dist/fuse.min.js"></script>
+    <script src="{{ "js/fuse.min.js" | relURL }}" defer></script>
     <script src="{{ "js/search.js" | relURL }}" defer></script>
 </head>
 <body>
@@ -20,15 +20,23 @@
 </header>
 <div class="container">
     <!-- Search Input -->
-    <input type="search" id="searchInput" placeholder="Ich suche..."/>
+    <input type="search" id="searchInput" aria-label="Rezepte suchen" placeholder="Ich suche..."/>
 
-    <!-- Category filters -->
+    {{ $recipes := sort (where .Site.RegularPages "Type" "recipes") "GitInfo.AuthorDate" "desc" }}
+    {{ $counts := newScratch }}
+    {{ $counts.Set "categories" dict }}
+    {{ range $recipes }}
+        {{ range .Params.categories }}
+            {{ $key := lower . }}
+            {{ $counts.SetInMap "categories" $key (add 1 (index ($counts.Get "categories") $key | default 0)) }}
+        {{ end }}
+    {{ end }}
     <div class="category-menu">
-        <button class="primary-button selected" data-category="all">
-            Alle ({{ len (where .Site.RegularPages "Type" "recipes") }})
+        <button class="primary-button selected" aria-pressed="true" data-category="all">
+            Alle ({{ len $recipes }})
         </button>
-        {{ range $key, $value := .Site.Taxonomies.categories }}
-        <button class="primary-button category-filter" data-category="{{ $key | lower }}">{{ $key | title }} ({{ len $value }})</button>
+        {{ range $key, $value := $counts.Get "categories" }}
+        <button class="primary-button category-filter" aria-pressed="false" data-category="{{ $key | lower }}">{{ $key | title }} ({{ $value }})</button>
         {{ end }}
     </div>
 
@@ -38,12 +46,14 @@
     </div>
 
     <!-- Recipe Cards -->
-    <div id="recipeContainer" class="recipe-container">
-        {{ $sortedPages := sort .Site.RegularPages "GitInfo.AuthorDate" "desc" }}
-        {{ range $sortedPages }}
-        <a href="{{ .RelPermalink }}" class="card" data-title="{{ .Title | lower }}"
-           data-category="{{ range .Params.categories }}{{ . | lower }} {{ end }}"
-           data-summary="{{ .Summary | lower }}" data-content="{{ .Plain | lower }}">
+    {{ $entries := slice }}
+    {{ range $recipes }}
+        {{ $entries = $entries | append (dict "title" .Title "summary" .RawSummary "content" .Plain) }}
+    {{ end }}
+    {{ $index := resources.FromString "search.json" ($entries | jsonify) | fingerprint }}
+    <div id="recipeContainer" class="recipe-container" data-index="{{ $index.RelPermalink }}">
+        {{ range $recipes }}
+        <a href="{{ .RelPermalink }}" class="card" data-category="{{ delimit .Params.categories " " | lower }}">
             {{ $image := partial "recipe-image.html" . }}
             {{ $cardSrcset := slice }}
             {{ range $image.card }}
@@ -52,7 +62,7 @@
             <img src="{{ (index $image.card 0).RelPermalink }}" srcset="{{ delimit $cardSrcset ", " }}"
                  sizes="(max-width: 480px) calc(100vw - 64px), (max-width: 768px) calc((100vw - 96px) / 2), 235px"
                  alt="{{ .Title }}" loading="lazy" decoding="async">
-            <h3>{{ .Title }}</h3>
+            <h2>{{ .Title }}</h2>
             <div class="categories">
                 {{ range .Params.categories }}
                 <span class="category-pill">{{ . }}</span>

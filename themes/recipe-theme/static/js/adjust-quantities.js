@@ -13,7 +13,7 @@ const getOriginalText = (cell) => {
 
 // Recalculate and replace all numbers in a given text
 const recalculateNumbers = (text, portionMultiplier, baselinePortions) => {
-    return text.replace(/(\d+,\d+|\d+)/g, (match) => {
+    return text.replace(/(\d+(?:[.,]\d+)?)/g, (match) => {
         const originalNumber = parseFloat(match.replace(",", "."));
         if (!isNaN(originalNumber)) {
             const updatedValue = (originalNumber * portionMultiplier / baselinePortions);
@@ -36,7 +36,9 @@ const updateTableQuantities = (portionMultiplier, baselinePortions) => {
     });
 };
 
-document.addEventListener("DOMContentLoaded", () => {
+if (typeof module !== "undefined") module.exports = { recalculateNumbers };
+
+if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", () => {
     const portionControl = document.getElementById("portionControl");
     const decreaseButton = document.getElementById("decreasePortion");
     const increaseButton = document.getElementById("increasePortion");
@@ -52,13 +54,11 @@ document.addEventListener("DOMContentLoaded", () => {
         updateTableQuantities(portionMultiplier, baselinePortions);
     };
 
-    decreaseButton.addEventListener("click", (e) => {
+    decreaseButton.addEventListener("click", () => {
         updatePortion(-0.5);
-        e.target.blur(); // Remove focus after element was tapped to stop highlighting it on mobile
     });
-    increaseButton.addEventListener("click", (e) => {
+    increaseButton.addEventListener("click", () => {
         updatePortion(0.5);
-        e.target.blur(); // Remove focus after element was tapped to stop highlighting it on mobile
     });
 
     // Initialize the portion display and table

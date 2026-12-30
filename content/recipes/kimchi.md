@@ -17,7 +17,7 @@ note: "🚧"
 |    2 Esslöffel | Sambal Oelek                             |
 |   5 Zentimeter | Ingwer                                   |
 |              6 | Knoblauchzehen                           |
-|           0.25 | Zwiebel                                  |
+|           0,25 | Zwiebel                                  |
 | 250 Milliliter | Wasser                                   |
 |     (optional) | etwas Sojasoße                           |
 |     1 Handvoll | Radieschen (alternativ Rettich)          |
