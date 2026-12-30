@@ -1,4 +1,5 @@
-name: Build Hugo site
+# Checks that the Hugo site builds before merging into main.
+name: PR
 
 on:
   pull_request:
