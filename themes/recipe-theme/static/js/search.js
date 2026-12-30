@@ -47,18 +47,50 @@ document.addEventListener("DOMContentLoaded", () => {
         noResults.style.display = matches.length ? "none" : "block";
     }
 
+    function selectCategory(value) {
+        category = Array.from(buttons).some(button => button.dataset.category === value) ? value : "all";
+        for (const button of buttons) {
+            const selected = button.dataset.category === category;
+            button.classList.toggle("selected", selected);
+            button.setAttribute("aria-pressed", String(selected));
+        }
+    }
+
+    const storageKey = "recipe-search:" + location.pathname;
+    let saved = history.state?.recipeSearch;
+    if (location.hash === "#results") {
+        try {
+            saved ??= JSON.parse(sessionStorage.getItem(storageKey));
+        } catch {
+            // Storage can be disabled.
+        }
+        history.replaceState(history.state, "", location.pathname + location.search);
+    }
+    if (saved) {
+        input.value = saved.query;
+        selectCategory(saved.category);
+    }
+
+    window.addEventListener("pagehide", () => {
+        const recipeSearch = { query: input.value, category, scrollY: window.scrollY };
+        history.replaceState({ ...history.state, recipeSearch }, "");
+        try {
+            sessionStorage.setItem(storageKey, JSON.stringify(recipeSearch));
+        } catch {
+            // Browser Back still has the history entry.
+        }
+    });
+
     for (const button of buttons) {
         button.addEventListener("click", () => {
-            category = button.dataset.category;
-            for (const option of buttons) {
-                option.classList.toggle("selected", option === button);
-                option.setAttribute("aria-pressed", String(option === button));
-            }
+            saved = null;
+            selectCategory(button.dataset.category);
             render();
         });
     }
 
     input.addEventListener("input", () => {
+        saved = null;
         clearTimeout(timer);
         timer = setTimeout(render, 150);
     });
@@ -85,5 +117,13 @@ document.addEventListener("DOMContentLoaded", () => {
         if (input.value) render();
     }
 
-    loadIndex().catch(error => console.warn("Using title search only", error));
+    function restoreScroll() {
+        if (saved) window.scrollTo(0, saved.scrollY);
+        saved = null;
+    }
+
+    if (!input.value) restoreScroll();
+    loadIndex()
+        .catch(error => console.warn("Using title search only", error))
+        .finally(restoreScroll);
 });

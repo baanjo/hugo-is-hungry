@@ -1,0 +1,38 @@
+{{- $file := .File.Path -}}
+{{- if not (strings.TrimSpace .Title) }}{{ errorf "%s: missing title" $file }}{{ end -}}
+{{- if not (strings.TrimSpace .RawSummary) }}{{ errorf "%s: missing summary" $file }}{{ end -}}
+{{- if isset .Params "portions" -}}
+    {{- if not (and (in (slice "int" "int64" "uint64" "float64") (printf "%T" .Params.portions)) (gt .Params.portions 0)) -}}
+        {{- errorf "%s: portions must be a positive number" $file -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $allowed := slice "Vegan" "Vegetarisch" "Bowl" "Brot" "Curry" "Dips" "Getränke" "Pasta" "Salat" "Suppe" "Süßes" -}}
+{{- $categories := .Params.categories -}}
+{{- if not (and (reflect.IsSlice $categories) $categories) -}}
+    {{- errorf "%s: supply a non-empty list of categories" $file -}}
+{{- else -}}
+    {{- range $categories -}}
+        {{- if not (in $allowed .) }}{{ errorf "%s: unknown category %q" $file . }}{{ end -}}
+    {{- end -}}
+    {{- if ne (len $categories) (len (uniq $categories)) }}{{ errorf "%s: duplicate categories" $file }}{{ end -}}
+{{- end -}}
+
+{{- if not (findRE `(?m)^# Zutaten\s*$` .RawContent) }}{{ errorf "%s: missing Zutaten heading" $file }}{{ end -}}
+{{- if not (findRE `(?m)^- \[ \] [^\s]` .RawContent) }}{{ errorf "%s: missing preparation steps" $file }}{{ end -}}
+{{- $tables := findRE `(?m)^\|[^\n]*(?:\n\|[^\n]*)*` .RawContent -}}
+{{- if not $tables }}{{ errorf "%s: missing ingredient table" $file }}{{ end -}}
+{{- range $tables -}}
+    {{- $rows := split . "\n" -}}
+    {{- if or (lt (len $rows) 3) (not (findRE `^\|\s*:?--+:?\s*\|\s*:?--+:?\s*\|\s*$` (index $rows 1))) -}}
+        {{- errorf "%s: expected a two-column ingredient table with a header, separator and ingredients" $file -}}
+    {{- end -}}
+    {{- range $i, $row := $rows -}}
+        {{- $cells := split (strings.TrimSpace $row) "|" -}}
+        {{- if or (ne (len $cells) 4) (ne (index $cells 3) "") -}}
+            {{- errorf "%s: expected two columns in %q" $file $row -}}
+        {{- else if and (gt $i 1) (not (strings.TrimSpace (index $cells 2))) -}}
+            {{- errorf "%s: missing ingredient in %q" $file $row -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}

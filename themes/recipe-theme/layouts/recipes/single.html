@@ -1,3 +1,4 @@
+{{- partial "validate-recipe.html" . -}}
 {{- $image := partial "recipe-image.html" . -}}
 {{- $detailSrcset := slice -}}
 {{- range $image.detail -}}
@@ -7,6 +8,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+    {{ partial "icons.html" . }}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ .Title }}</title>
@@ -24,7 +26,7 @@
 </head>
 <body>
 <div class="container">
-    <a class="secondary-button" href="{{ .Site.Home.RelPermalink }}">← Zurück zu Rezepten</a>
+    <a class="secondary-button" href="{{ .Site.Home.RelPermalink }}#results">← Zurück zu Rezepten</a>
 
     <h1 class="title">{{ .Title }}</h1>
     <img src="{{ $largestDetail.RelPermalink }}" srcset="{{ delimit $detailSrcset ", " }}"

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+    {{ partial "icons.html" . }}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ .Title }}</title>
@@ -22,7 +23,9 @@
     <!-- Search Input -->
     <input type="search" id="searchInput" aria-label="Rezepte suchen" placeholder="Ich suche..."/>
 
-    {{ $recipes := sort (where .Site.RegularPages "Type" "recipes") "GitInfo.AuthorDate" "desc" }}
+    {{ $pages := where .Site.RegularPages "Type" "recipes" }}
+    {{ $committed := sort (where $pages "GitInfo" "ne" nil) "GitInfo.AuthorDate" "desc" }}
+    {{ $recipes := (where $pages "GitInfo" "eq" nil) | append $committed }}
     {{ $counts := newScratch }}
     {{ $counts.Set "categories" dict }}
     {{ range $recipes }}
@@ -69,7 +72,7 @@
                 {{ end }}
             </div>
             <p> {{ .Params.note }} </p>
-            <p class="last-modified">{{ .GitInfo.AuthorDate.Format "02.01.2006" }}</p>
+            <p class="last-modified">{{ with .GitInfo }}{{ .AuthorDate.Format "02.01.2006" }}{{ end }}</p>
 
         </a>
         {{ end }}
