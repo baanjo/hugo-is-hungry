@@ -1,4 +1,4 @@
-# Checks that the Hugo site builds before merging into main.
+# Runs quantity tests and builds the site for pull requests targeting main.
 name: PR
 
 on:
@@ -12,18 +12,16 @@ concurrency:
   group: hugo-pr-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
-defaults:
-  run:
-    shell: bash
-
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0 # Ensure full Git history for GitInfo
-          submodules: recursive
+      - name: Run quantity tests
+        run: node --test
       - name: Build with Hugo
         uses: ./.github/actions/build-hugo

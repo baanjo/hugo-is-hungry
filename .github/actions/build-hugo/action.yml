@@ -9,7 +9,6 @@ runs:
         hugo-version: '0.173.2'
     - name: Build with Hugo
       env:
-        HUGO_CACHEDIR: ${{ runner.temp }}/hugo_cache
         HUGO_ENVIRONMENT: production
       shell: bash
-      run: hugo --enableGitInfo --minify
+      run: hugo --minify
